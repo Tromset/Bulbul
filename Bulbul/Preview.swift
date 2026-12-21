@@ -9,6 +9,16 @@ func scaled(_ g: Grid, _ k: Int) -> CGImage {
     for y in 0..<big.h { for x in 0..<big.w { big[x, y] = g[x / k, y / k] } }
     return big.image()
 }
+/// Relit une image de caneton en grille (pour la planche --room).
+func gridFrom(_ img: CGImage) -> Grid {
+    var g = Grid(img.width, img.height)
+    let rep = NSBitmapImageRep(cgImage: img)
+    for y in 0..<img.height { for x in 0..<img.width {
+        guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.5 else { continue }
+        g[x, y] = (UInt32(c.redComponent * 255) << 24) | (UInt32(c.greenComponent * 255) << 16) | (UInt32(c.blueComponent * 255) << 8) | 0xFF
+    } }
+    return g
+}
 func checker(_ g: inout Grid) {
     for y in 0..<g.h { for x in 0..<g.w where g[x, y] == 0 { g[x, y] = ((x / 4 + y / 4) % 2 == 0) ? 0xF4E6EEFF : 0xEADAE4FF } }
 }
@@ -55,6 +65,10 @@ func runTool(_ args: [String]) -> Bool {
         cat = drawCat(Pose()); g.blit(cat, pr.treeX - 16, pr.treeTopRow - 31)
         g.blit(drawCat(Pose(eyes: .happy, paws: 7)), pr.margin + 200, pr.groundRow - 31)
         g.blit(yarnFrames()[0], pr.margin + 230, pr.groundRow - 11)
+        // canetons (mêmes images que dans la mare)
+        for (i, name) in ["swim00", "peep0<", "dive1", "flap0", "sleep0"].enumerated() {
+            if let img = DUCK_IMGS[name] { g.blit(gridFrom(img), pr.margin + 60 + i * 30, pr.groundRow - 10) }
+        }
         checker(&g); writePNG(scaled(g, 3), out)
     default: return false
     }

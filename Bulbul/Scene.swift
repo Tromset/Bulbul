@@ -34,7 +34,7 @@ func noAnim(_ l: CALayer) {
 let decoFor: [String: [String]] = ["noel": TREE, "halloween": PUMPKINPAIL, "paques": BASKET, "valentin": BALLOON, "nouvelan": SPARKLER,
     "epiphanie": GALETTE, "chandeleur": JAM, "carnaval": DONUT, "careme": TULIP, "avril": FISH, "musique": GUITAR, "ete": MELON,
     "chat": FISH, "rentree": BOOK]
-let PLANT = ["..l.l..", ".LlLlL.", "..LLL..", ".kkkkk.", ".kBBBk.", "..BBB.."]
+let PLANT = [".B...B.", ".B..BB.", ".BB.BB.", ".BB..B.", "..L.L..", "L.L.L.L", ".LLLLL.", "..LLL.."]   // touffe de quenouilles
 
 final class PetView: NSView {
     var S: CGFloat = CGFloat(UserDefaults.standard.object(forKey: "catScale") as? Double ?? 3)
@@ -75,6 +75,7 @@ final class PetView: NSView {
     var treeTop = CGPoint.zero, treeMid = CGPoint.zero, bed = CGPoint.zero
     var roomKey = ""
     var playroom: Playroom?
+    var ducklings: [Duckling] = []
     let debug = ProcessInfo.processInfo.environment["BULBUL_DEBUG"] != nil
     var onDock: Bool { dockVisible && !fullscreen }
 
@@ -101,6 +102,7 @@ final class PetView: NSView {
         bubble.magnificationFilter = .linear
         bubble.zPosition = 10
         refreshEnv(force: true)
+        makeDucklings()
         x = (minX + maxX) / 2 + CGFloat.random(in: -100...100)
         y = frame.height + 50
         yx = (minX + maxX) / 2 + 180; yy = ground; tailX = yx - 40
@@ -208,7 +210,9 @@ final class PetView: NSView {
     }
 
     // MARK: parole
-    func say(_ s: String, _ secs: Double = 0) {
+    /// Tout ce que Bulbul dit passe par quack() ; raw: true garde le texte tel quel (aide pour l'utilisateur).
+    func say(_ s0: String, _ secs: Double = 0, raw: Bool = false) {
+        let s = raw ? s0 : quack(s0)
         let d = Int((secs > 0 ? secs : 2.5 + Double(s.count) * 0.06) * 30)
         queue.append((s, d))
         if bubbleT <= 0 { nextBubble() }
@@ -495,10 +499,10 @@ final class PetView: NSView {
                     let h = treeTop.y - y
                     vy = sqrt(2 * 0.55 * max(10, h)) + 1.5
                     perchY = treeTop.y
-                    say(pick(["Hop ! 🌳", "Tout là-haut ! 🦆", "Je suis le roi du monde ! 👑"]))
+                    say(pick(["Hop ! 🏠", "Tout là-haut ! 🦆", "Je suis le roi du monde ! 👑"]))
                 case .toBed:
                     x = bed.x; left = Bool.random()
-                    say(pick(["Dodo dans mon panier... 💤", "Petite sieste ! 😴", "Mon panier tout doux 🧺"]))
+                    say(pick(["Dodo dans mon nid... 💤", "Petite sieste ! 😴", "Mon nid tout doux 🌾"]))
                     begin(.sleep); if !sleepForever { actT = Cal.night ? .random(in: 900...2000) : .random(in: 400...800) }
                 default: begin(.idle)
                 }
@@ -571,7 +575,7 @@ final class PetView: NSView {
         case .raise:
             pose.itemUp = true; pose.eyes = .happy; pose.blush = true
             if t % 6 == 0 { spawn(sparkleImg, x: x + (left ? -12 : 12) * S + .random(in: -12...12), y: y + .random(in: 14...28) * S, vx: 0, vy: 0.6, g: 0, life: 30) }
-            if el == 10 { say(pick(["Regarde ! ✨", "Ta-daa ! ✨", "Il est beau, hein ? 😸"])) }
+            if el == 10 { say(pick(["Regarde ! ✨", "Ta-daa ! ✨", "Il est beau, hein ? 🐥"])) }
             if actT <= 0 { begin(.idle) }
         case .groom:
             pose.paws = 8; pose.eyes = .closed; pose.showItem = false
@@ -654,6 +658,7 @@ final class PetView: NSView {
         cat.position = CGPoint(x: x.rounded(), y: (y - ground + dy + peekDy).rounded())
 
         tickYarn()
+        tickDucklings()
 
         // bulle
         if bubbleT > 0 { bubbleT -= 1; if bubbleT == 0 { nextBubble() } }
@@ -852,7 +857,7 @@ final class PetView: NSView {
         }
         guard downAt != nil, act != .transform else { return }
         if act == .sleep { sleepForever = false; sayNow(pick(Lines.wake)); begin(.idle); return }
-        if act == .peek { sayNow("Trouvé ! 😹"); begin(.happy); return }
+        if act == .peek { sayNow("Trouvé ! 🐥"); begin(.happy); return }
         if perchY != nil { sayNow(pick(Lines.click)); hearts(2); return }
         if e.clickCount >= 2 { begin(.bless); return }
         sayNow(pick(Lines.click))

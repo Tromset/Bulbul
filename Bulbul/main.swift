@@ -55,7 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if CommandLine.arguments.contains("--closet") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.closet.show() } }
         if !UserDefaults.standard.bool(forKey: "closetShown") {
             UserDefaults.standard.set(true, forKey: "closetShown")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.view.say("Clic droit sur moi → 🎨 Personnaliser ! 🎀", 5) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.view.say("Clic droit sur moi → 🎨 Personnaliser ! 🎀", 5, raw: true) }
         }
     }
 
@@ -85,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if pending > 0 { m.addItem(item("🎁 Ouvrir \(pending > 1 ? "les \(pending) cases" : "la case") du jour", #selector(gifts))) }
         m.addItem(.separator())
         if Store.yarn { m.addItem(item("🧶 Lance la pelote", #selector(yarn))) }
-        m.addItem(item("🌳 Grimpe à l'arbre", #selector(climb)))
+        m.addItem(item("🏠 Monte sur la cabane", #selector(climb)))
         m.addItem(item("🙈 Cache-cache", #selector(peek)))
         m.addItem(item("🐾 Viens me voir", #selector(come)))
         m.addItem(item("💃 Danse", #selector(dance)))
