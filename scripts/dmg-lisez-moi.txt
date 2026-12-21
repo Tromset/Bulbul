@@ -1,0 +1,24 @@
+Bulbul — installation
+
+1. Glisse Bulbul dans le dossier Applications (à côté, dans cette fenêtre).
+2. Ouvre Bulbul depuis le dossier Applications : le chat apparaît sur ton Dock.
+
+Si macOS refuse de l'ouvrir (« Apple ne peut pas vérifier… ») :
+
+Bulbul n'est pas signé avec un compte développeur Apple payant, donc macOS
+le bloque à la première ouverture. Pour l'autoriser :
+
+  • Dans le dossier Applications, fais un clic droit (ou Control + clic) sur
+    Bulbul, choisis « Ouvrir », puis « Ouvrir » dans la fenêtre qui suit.
+
+Sinon : Réglages Système → Confidentialité et sécurité, descends jusqu'au
+message sur Bulbul et clique « Ouvrir quand même ».
+
+Si macOS dit que l'app est « endommagée », ouvre le Terminal et tape :
+
+  xattr -dr com.apple.quarantine /Applications/Bulbul.app
+
+puis relance Bulbul. Ça n'est à faire qu'une fois.
+
+Bulbul fonctionne à partir de macOS 13 (Ventura), sur Mac Intel et Apple Silicon.
+Clic droit sur le chat → 🎨 Personnaliser. Il vit aussi dans la barre de menus.

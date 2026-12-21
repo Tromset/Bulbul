@@ -1,0 +1,91 @@
+# Compile Bulbul.app et le .dmg universel sur un vrai Mac, puis vérifie qu'il
+# s'ouvre bien à partir de macOS 13 (Ventura). Le .dmg est disponible dans les
+# artefacts du run. Sur main, il est publié automatiquement dans la Release de la
+# version du fichier VERSION (créée si besoin) ; sur un tag `v*`, dans celle du tag.
+# Lancement à la main (onglet Actions → Run workflow) : on choisit le Mac de GitHub,
+# la révision à compiler et, si besoin, la Release où publier le .dmg.
+name: DMG macOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac de GitHub (Intel si les Mac Apple Silicon sont saturés)
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
+      ref:
+        description: Révision à compiler, ex. main (vide = celle choisie au lancement)
+        type: string
+        default: ''
+      release:
+        description: Release où publier le .dmg, ex. v1.2.0 (vide = aucune ; créée si elle n'existe pas)
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Version de Swift
+        run: swiftc --version
+
+      - name: Compile l'app et le .dmg universel
+        run: bash scripts/build-mac.sh --dmg --universal
+
+      - name: Vérifie la compatibilité macOS 13 (Ventura)
+        run: |
+          APP=dist/Bulbul-darwin-universal/Bulbul.app
+          MIN="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")"
+          echo "macOS minimum : $MIN"
+          [ "${MIN%%.*}" -le 13 ] || { echo "::error::L'app exige macOS $MIN."; exit 1; }
+          lipo -archs "$APP/Contents/MacOS/Bulbul"
+          codesign --verify --deep --strict "$APP"
+          # l'app sait dessiner ses planches : on vérifie qu'elle démarre
+          "$APP/Contents/MacOS/Bulbul" --poses /tmp/poses.png && test -s /tmp/poses.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bulbul-dmg
+          path: dist/*.dmg
+          compression-level: 0
+
+      # Sur un tag `v*` : la Release porte le nom du tag.
+      # Sur un push sur main : la Release porte la version du fichier VERSION
+      # (v1.1.0, etc.) et n'est créée que si elle n'existe pas encore. Il suffit
+      # donc d'augmenter VERSION pour publier une nouvelle Release.
+      - name: Publie le .dmg dans la Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/v')
+          || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+          || (github.event_name == 'workflow_dispatch' && inputs.release != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          if [[ -n "$RELEASE" ]]; then
+            TAG="$RELEASE"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(tr -d '[:space:]' < VERSION)"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "La Release $TAG existe déjà : rien à publier (augmente VERSION pour en créer une nouvelle)."
+              exit 0
+            fi
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Bulbul ${TAG#v}" --generate-notes
+          gh release upload "$TAG" dist/*.dmg --clobber
+          echo "::notice::.dmg publié dans la Release $TAG"
