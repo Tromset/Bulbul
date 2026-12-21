@@ -26,7 +26,11 @@ ARCH="$HOST"; [ "$ARCH" = "x86_64" ] && ARCH="x64"
 ARCHS=("$HOST")
 if [ "$UNIVERSAL" = 1 ]; then ARCH="universal"; ARCHS=(arm64 x86_64); fi
 OUT="dist/Bulbul-darwin-$ARCH"
-APP="$OUT/Bulbul.app"
+# On monte et signe l'app hors du projet : sur un Bureau synchronisé, macOS recolle des
+# infos Finder sur le dossier .app et la vérification de signature échoue.
+SIGNDIR="$(mktemp -d)"
+trap 'rm -rf "$SIGNDIR"' EXIT
+APP="$SIGNDIR/Bulbul.app"
 BUILD="build"
 
 command -v swiftc >/dev/null 2>&1 || { echo "✖ swiftc introuvable : installe les outils avec « xcode-select --install »." >&2; exit 1; }
@@ -52,7 +56,7 @@ done
 iconutil -c icns "$ICONSET" -o "$BUILD/Bulbul.icns"
 
 echo "✦ Paquet .app"
-rm -rf "$OUT" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BUILD/bin/Bulbul" "$APP/Contents/MacOS/Bulbul"
 cp "$BUILD/Bulbul.icns" "$APP/Contents/Resources/Bulbul.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -79,6 +83,9 @@ echo "✦ Signature locale (ad hoc)"
 xattr -cr "$APP"
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP"
+rm -rf "$OUT" && mkdir -p "$OUT"
+ditto --norsrc --noextattr "$APP" "$OUT/Bulbul.app"
+APP="$OUT/Bulbul.app"
 echo "✦ Prêt : $APP ($(du -sh "$APP" | cut -f1), $(lipo -archs "$APP/Contents/MacOS/Bulbul"), macOS $MIN_OS minimum)"
 
 if [ "$INSTALL" = 1 ]; then
@@ -92,7 +99,7 @@ fi
 
 if [ "$DMG" = 1 ]; then
   DMG_PATH="dist/Bulbul-$VERSION-$ARCH.dmg"
-  STAGE="$BUILD/dmg"
+  STAGE="$SIGNDIR/dmg"
   echo "✦ Image disque"
   rm -rf "$STAGE" && mkdir -p "$STAGE"
   ditto --norsrc --noextattr "$APP" "$STAGE/Bulbul.app"
