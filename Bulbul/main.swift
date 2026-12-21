@@ -1,4 +1,4 @@
-// main.swift — Bulbul, le petit chat qui vit sur ton Dock
+// main.swift — Bulbul, le petit canard qui vit sur ton Dock
 import AppKit
 
 final class Panel: NSPanel {
@@ -73,7 +73,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func buildMenu() -> NSMenu {
         let m = NSMenu()
-        let head = NSMenuItem(title: "Bulbul 🐱 — \(Cal.dateText)", action: nil, keyEquivalent: ""); head.isEnabled = false
+        let head = NSMenuItem(title: "Bulbul 🐥 — \(Cal.dateText)", action: nil, keyEquivalent: ""); head.isEnabled = false
         m.addItem(head)
         for (h, i) in Cal.active {
             let it = NSMenuItem(title: "\(h.emoji) Calendrier \(h.name) : case \(i + 1)/\(h.accs.count)", action: nil, keyEquivalent: ""); it.isEnabled = false
@@ -85,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if pending > 0 { m.addItem(item("🎁 Ouvrir \(pending > 1 ? "les \(pending) cases" : "la case") du jour", #selector(gifts))) }
         m.addItem(.separator())
         if Store.yarn { m.addItem(item("🧶 Lance la pelote", #selector(yarn))) }
-        m.addItem(item("🌳 Grimpe à l'arbre à chat", #selector(climb)))
+        m.addItem(item("🌳 Grimpe à l'arbre", #selector(climb)))
         m.addItem(item("🙈 Cache-cache", #selector(peek)))
         m.addItem(item("🐾 Viens me voir", #selector(come)))
         m.addItem(item("💃 Danse", #selector(dance)))
@@ -108,7 +108,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(item("🕊️ Colombe", #selector(dove)))
         }
         m.addItem(.separator())
-        m.addItem(item(window.isVisible ? "🙈 Cacher Bulbul" : "🐱 Montrer Bulbul", #selector(toggleVisible)))
+        m.addItem(item(window.isVisible ? "🙈 Cacher Bulbul" : "🐥 Montrer Bulbul", #selector(toggleVisible)))
         m.addItem(item("Au revoir Bulbul", #selector(quit), "q"))
         return m
     }

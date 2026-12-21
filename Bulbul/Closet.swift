@@ -68,7 +68,7 @@ final class Closet: NSObject, NSWindowDelegate {
         card.addSubview(preview)
         card.addSubview(label("Bulbul", NSRect(x: 24, y: 378, width: 240, height: 30), size: 24, bold: true, color: pink))
 
-        card.addSubview(label("Pelage", NSRect(x: 24, y: 348, width: 70, height: 20)))
+        card.addSubview(label("Plumage", NSRect(x: 24, y: 348, width: 70, height: 20)))
         coatPop.frame = NSRect(x: 100, y: 344, width: 170, height: 26)
         coatPop.addItems(withTitles: COATS.map { $0.name }); coatPop.target = self; coatPop.action = #selector(coatChanged)
         card.addSubview(coatPop)

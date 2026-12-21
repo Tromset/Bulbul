@@ -28,17 +28,17 @@ struct A {
     let bv: (Int, Int) -> Double
 }
 
-// MARK: - Pelages & yeux
+// MARK: - Plumages & yeux
 
-struct Coat { let name: String; let fur, furSh, patch, patchSh: UInt32; let pattern: Int }  // 0 calico, 1 uni, 2 tigré, 3 siamois, 4 smoking
+struct Coat { let name: String; let fur, furSh, patch, patchSh: UInt32; let pattern: Int }  // canard : 0 caneton, 1 uni, 2 colvert, 3 cane mouchetée, 4 smoking
 let COATS: [Coat] = [
-    Coat(name: "Calico (Bulbul)", fur: 0xFFFFFFFF, furSh: 0xE8EAF3FF, patch: 0xF7A33CFF, patchSh: 0xE0862CFF, pattern: 0),
-    Coat(name: "Roux", fur: 0xFBB45AFF, furSh: 0xE89740FF, patch: 0xE0862CFF, patchSh: 0xC86F20FF, pattern: 2),
-    Coat(name: "Gris tigré", fur: 0xB9BCC8FF, furSh: 0x9EA2B2FF, patch: 0x7D8192FF, patchSh: 0x6A6E80FF, pattern: 2),
-    Coat(name: "Siamois", fur: 0xFBF1DFFF, furSh: 0xE9DCC4FF, patch: 0x6E5244FF, patchSh: 0x5A4136FF, pattern: 3),
-    Coat(name: "Smoking", fur: 0x4A4452FF, furSh: 0x3C3744FF, patch: 0xFFFFFFFF, patchSh: 0xE8EAF3FF, pattern: 4),
-    Coat(name: "Tout blanc", fur: 0xFFFFFFFF, furSh: 0xE8EAF3FF, patch: 0xFFFFFFFF, patchSh: 0xE8EAF3FF, pattern: 1),
-    Coat(name: "Crème", fur: 0xFFE9C4FF, furSh: 0xF2D5A6FF, patch: 0xF7C27AFF, patchSh: 0xE8AE62FF, pattern: 0),
+    Coat(name: "Caneton (Bulbul)", fur: 0xFFE36BFF, furSh: 0xF2C94AFF, patch: 0xFFE36BFF, patchSh: 0xF2C94AFF, pattern: 0),
+    Coat(name: "Colvert", fur: 0xCDD0DAFF, furSh: 0xAEB2C0FF, patch: 0x2F9A5EFF, patchSh: 0x1F7445FF, pattern: 2),
+    Coat(name: "Cane brune", fur: 0xC99F70FF, furSh: 0xAD8256FF, patch: 0xC99F70FF, patchSh: 0x7E5A38FF, pattern: 3),
+    Coat(name: "Bleu ciel", fur: 0xAFD8F7FF, furSh: 0x8EC0EAFF, patch: 0xAFD8F7FF, patchSh: 0x8EC0EAFF, pattern: 0),
+    Coat(name: "Smoking", fur: 0x4A4452FF, furSh: 0x3C3744FF, patch: 0x4A4452FF, patchSh: 0x3C3744FF, pattern: 4),
+    Coat(name: "Canard blanc", fur: 0xFFFFFFFF, furSh: 0xE8EAF3FF, patch: 0xFFFFFFFF, patchSh: 0xE8EAF3FF, pattern: 1),
+    Coat(name: "Rose bonbon", fur: 0xFBC3D8FF, furSh: 0xF1A3C1FF, patch: 0xFBC3D8FF, patchSh: 0xF1A3C1FF, pattern: 0),
     Coat(name: "Noir de jais", fur: 0x3F3A48FF, furSh: 0x332F3BFF, patch: 0x3F3A48FF, patchSh: 0x332F3BFF, pattern: 1),
 ]
 let EYECOLS: [(String, UInt32, UInt32)] = [("Chocolat", 0x6B342CFF, 0xA0564AFF), ("Bleu ciel", 0x2F5FA8FF, 0x6FA0E0FF),
@@ -48,7 +48,8 @@ nonisolated(unsafe) var EYEC = EYECOLS[0]
 /// hauteur de la main qui tient un objet (posée par holdItem pendant drawCat)
 nonisolated(unsafe) var HELD_Y: Int? = nil
 
-func drawCat(_ p: Pose) -> Grid {
+/// L'ancien Bulbul chat (plus utilisé : Bulbul est un canard, voir Duck.swift).
+func drawKitty(_ p: Pose) -> Grid {
     let FUR = COAT.fur, FURSH = COAT.furSh, ORA = COAT.patch, ORASH = COAT.patchSh, pat = COAT.pattern
     let EYE = EYEC.1, EYE2 = EYEC.2
     let PAWC = pat == 4 ? 0xFFFFFFFF : (pat == 3 ? ORA : FUR)

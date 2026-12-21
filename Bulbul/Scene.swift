@@ -411,7 +411,7 @@ final class PetView: NSView {
         case .stretch: actT = 60
         case .wink: actT = 45; if Bool.random() { say("😉") }
         case .peek: actT = 210; actLen = 210
-        case .stare: actT = .random(in: 120...220); if Int.random(in: 0..<3) == 0 { say(pick(["...", "🥺", "Miaou ?", "Tu travailles bien ? 👀"])) }
+        case .stare: actT = .random(in: 120...220); if Int.random(in: 0..<3) == 0 { say(pick(["...", "🥺", "Coin coin ?", "Tu travailles bien ? 👀"])) }
         case .happy: actT = 26; vy = 6; hearts(3); if Store.saintMode { crosses(1) }
         case .chase: actT = 30 * 12; playCount = .random(in: 2...4)
         case .climb: actT = 30 * 20; hops = 0; targetX = treeTop.x
@@ -495,7 +495,7 @@ final class PetView: NSView {
                     let h = treeTop.y - y
                     vy = sqrt(2 * 0.55 * max(10, h)) + 1.5
                     perchY = treeTop.y
-                    say(pick(["Hop ! 🌳", "Tout là-haut ! 😼", "Je suis le roi du monde ! 👑"]))
+                    say(pick(["Hop ! 🌳", "Tout là-haut ! 🦆", "Je suis le roi du monde ! 👑"]))
                 case .toBed:
                     x = bed.x; left = Bool.random()
                     say(pick(["Dodo dans mon panier... 💤", "Petite sieste ! 😴", "Mon panier tout doux 🧺"]))
@@ -636,7 +636,7 @@ final class PetView: NSView {
                         if vy < -2 { landSquash = 5 }
                         vy = 0
                         if act == .fall { landed() }
-                        if act == .climb { begin(.perched); actT = .random(in: 60...120); say(pick(["😼", "La vue est belle d'ici ✨", "Miaou !"])) }
+                        if act == .climb { begin(.perched); actT = .random(in: 60...120); say(pick(["🦆", "La vue est belle d'ici ✨", "Coin coin !"])) }
                     }
                 }
             } else { y = g2 }
@@ -778,7 +778,7 @@ final class PetView: NSView {
     func landed() {
         if !entered {
             entered = true
-            say("Miaou ! C'est moi, Bulbul 🐱💕")
+            say("Coin coin ! C'est moi, Bulbul 🐥💕")
             greet()
             begin(.idle); actT = 60
         } else if wasDropped {

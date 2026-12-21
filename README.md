@@ -1,6 +1,6 @@
-# Bulbul 🐱
+# Bulbul 🐥
 
-Un petit chat calico en pixel art qui vit sur ton Dock : il se promène, dort, joue à la pelote, grimpe à l'arbre à chat, change de tenue selon les fêtes et peut se déguiser en saint du jour.
+Un petit canard en pixel art qui vit sur ton Dock : il se promène, dort, joue à la pelote, grimpe à l'arbre à chat, change de tenue selon les fêtes et peut se déguiser en saint du jour.
 
 ![Poses](Bulbul/poses.png)
 
@@ -14,7 +14,7 @@ Compatible macOS 13 (Ventura) et plus, Mac Intel et Apple Silicon.
 
 ## Utiliser
 
-- Clic droit sur le chat (ou l'icône de la barre de menus) → **🎨 Personnaliser** : pelage, yeux, accessoires, taille, lancement au démarrage.
+- Clic droit sur le canard (ou l'icône de la barre de menus) → **🎨 Personnaliser** : plumage, yeux, accessoires, taille, lancement au démarrage.
 - Le même menu propose les jeux : pelote, cache-cache, danse, chant, neige, feu d'artifice…
 
 ## Compiler
@@ -27,7 +27,7 @@ bash scripts/build-mac.sh --install             # compile puis installe dans ~/A
 bash scripts/build-mac.sh --dmg --universal     # → dist/Bulbul-<version>-universal.dmg (tous les Mac)
 ```
 
-Planches d'aperçu (dessinées par le même code que le chat) :
+Planches d'aperçu (dessinées par le même code que le canard) :
 
 ```bash
 dist/Bulbul-darwin-*/Bulbul.app/Contents/MacOS/Bulbul --poses poses.png   # aussi --coats, --accs, --saints, --icon, --room

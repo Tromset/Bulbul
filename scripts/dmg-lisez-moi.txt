@@ -1,7 +1,7 @@
 Bulbul — installation
 
 1. Glisse Bulbul dans le dossier Applications (à côté, dans cette fenêtre).
-2. Ouvre Bulbul depuis le dossier Applications : le chat apparaît sur ton Dock.
+2. Ouvre Bulbul depuis le dossier Applications : le canard apparaît sur ton Dock.
 
 Si macOS refuse de l'ouvrir (« Apple ne peut pas vérifier… ») :
 
@@ -21,4 +21,4 @@ Si macOS dit que l'app est « endommagée », ouvre le Terminal et tape :
 puis relance Bulbul. Ça n'est à faire qu'une fois.
 
 Bulbul fonctionne à partir de macOS 13 (Ventura), sur Mac Intel et Apple Silicon.
-Clic droit sur le chat → 🎨 Personnaliser. Il vit aussi dans la barre de menus.
+Clic droit sur le canard → 🎨 Personnaliser. Il vit aussi dans la barre de menus.
