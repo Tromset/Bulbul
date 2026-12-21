@@ -8,7 +8,11 @@ Un petit canard en pixel art qui vit sur ton Dock, devenu une mare : il nage ave
 
 Télécharge le `.dmg` de la dernière version dans l'onglet [**Releases**](../../releases/latest), ouvre-le et glisse **Bulbul** dans **Applications**.
 
-Bulbul n'est pas signé avec un compte développeur Apple : à la première ouverture, fais un clic droit sur l'app → **Ouvrir**. La notice du `.dmg` explique le reste.
+Bulbul n'est pas signé avec un compte développeur Apple : à la première ouverture, fais un clic droit sur l'app → **Ouvrir**. Si macOS refuse encore, retire la quarantaine dans le Terminal :
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Bulbul.app
+```
 
 Compatible macOS 13 (Ventura) et plus, Mac Intel et Apple Silicon.
 
@@ -35,6 +39,9 @@ dist/Bulbul-darwin-*/Bulbul.app/Contents/MacOS/Bulbul --poses poses.png   # auss
 
 ## Publier une nouvelle version
 
-Le workflow `.github/workflows/dmg.yml` compile le `.dmg` universel sur un Mac de GitHub à chaque pull request et à chaque push sur `main` (il est dans les artefacts du run, onglet **Actions**).
+Tout se fait à la main, il n'y a pas de CI. Augmente le numéro dans `VERSION`, compile le `.dmg` universel, puis crée la Release `v<VERSION>` en joignant le `.dmg` :
 
-Sur `main`, il est aussi publié dans la Release `v<VERSION>`, créée si elle n'existe pas encore : **pour sortir une nouvelle version, augmente le numéro dans le fichier `VERSION` et merge**. Pousser un tag `v1.2.3` joint aussi le `.dmg` à la Release du même nom. On peut enfin le lancer à la main (Actions → DMG macOS → Run workflow) en choisissant la Release.
+```bash
+bash scripts/build-mac.sh --dmg --universal
+gh release create v<VERSION> dist/Bulbul-<VERSION>-universal.dmg --target main --title "Bulbul <VERSION>" --latest
+```
