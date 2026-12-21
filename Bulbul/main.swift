@@ -55,7 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if CommandLine.arguments.contains("--closet") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.closet.show() } }
         if !UserDefaults.standard.bool(forKey: "closetShown") {
             UserDefaults.standard.set(true, forKey: "closetShown")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.view.say("Clic droit sur moi → 🎨 Personnaliser ! 🎀", 5, raw: true) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.view.say("Clic droit sur moi → 🎨 Personnaliser ! 🎀", 5) }
         }
     }
 

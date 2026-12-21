@@ -210,9 +210,7 @@ final class PetView: NSView {
     }
 
     // MARK: parole
-    /// Tout ce que Bulbul dit passe par quack() ; raw: true garde le texte tel quel (aide pour l'utilisateur).
-    func say(_ s0: String, _ secs: Double = 0, raw: Bool = false) {
-        let s = raw ? s0 : quack(s0)
+    func say(_ s: String, _ secs: Double = 0) {
         let d = Int((secs > 0 ? secs : 2.5 + Double(s.count) * 0.06) * 30)
         queue.append((s, d))
         if bubbleT <= 0 { nextBubble() }

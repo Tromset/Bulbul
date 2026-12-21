@@ -61,7 +61,7 @@ struct Lines {
         return pick(a)
     }
     static let click = ["Coin coin ! 💛", "Couac ! 🐥", "Hihi, ça chatouille !", "Encore !", "🐥💕", "Coin coin ? 🐾", "Couac ! 💕"]
-    static let drag = ["Miaaaou !!", "Je vole ! ✨", "Pose-moi !! 😱", "Wiiii !"]
+    static let drag = ["Coiiin coin !!", "Je vole ! ✨", "Pose-moi !! 😱", "Wiiii !"]
     static let drop = ["Retombé sur mes pattes 🐾", "Ouf !", "On recommence ?", "Hop ! 🦆"]
     static let wake = ["Hein ?! Je dormais pas !", "Mmh... 5 minutes encore...", "*bâille* Coin ?"]
     static let yarn = ["La pelote !! 🧶", "Elle est à moi ! 🦆", "Attrape ! 🧶", "Hihi 🐾", "Encore ! Encore !"]
@@ -75,37 +75,3 @@ struct Lines {
     }
 }
 
-// MARK: - Bulbul ne parle qu'en canard
-
-/// Traduit une phrase en canard : chaque mot devient « coin » (parfois « couac »), au plus 4 par bulle.
-/// Ponctuation, chiffres et emojis restent, pour garder le ton (« Coin coin ? ☕ »).
-func quack(_ s: String) -> String {
-    let maxWords = 4
-    var out: [String] = [], words = 0, capital = true
-    for tok in s.split(separator: " ", omittingEmptySubsequences: true).map(String.init) {
-        let chars = Array(tok)
-        guard let a = chars.firstIndex(where: { $0.isLetter }), let b = chars.lastIndex(where: { $0.isLetter }) else {
-            out.append(tok)                                   // emoji, « ... », « 3/24 »...
-            if tok.contains(where: { ".!?…".contains($0) }) { capital = true }
-            continue
-        }
-        let pre = String(chars[..<a]), core = Array(chars[a...b]), post = String(chars[(b + 1)...])
-        if words >= maxWords {
-            // mot de trop : on ne garde que la fin de phrase (! ? emoji), collée au mot d'avant
-            let keep = post.filter { !$0.isLetter && !$0.isNumber && $0 != "," && $0 != "'" && $0 != "’" && $0 != "*" }
-            if !keep.isEmpty, !out.isEmpty { out[out.count - 1] += keep }
-            continue
-        }
-        words += 1
-        let letters = core.filter { $0.isLetter }
-        let shout = letters.count >= 2 && letters.allSatisfy { $0.isUppercase }
-        let longVowel = core.indices.dropFirst(2).contains { core[$0] == core[$0 - 1] && core[$0] == core[$0 - 2] }   // « Wiiii »
-        // un mot composé (« coin-coin-coin ») garde ses tirets
-        let parts = core.split(separator: "-").count
-        var w = (0..<max(1, parts)).map { _ in Int.random(in: 0..<6) == 0 ? "couac" : (longVowel ? "coiiin" : "coin") }.joined(separator: "-")
-        if shout { w = w.uppercased() } else if capital { w = w.prefix(1).uppercased() + w.dropFirst() }
-        capital = post.contains { ".!?…".contains($0) }
-        out.append(pre + w + post)
-    }
-    return out.joined(separator: " ")
-}
