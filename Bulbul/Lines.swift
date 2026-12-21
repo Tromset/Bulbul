@@ -32,8 +32,8 @@ func pick(_ a: [String]) -> String { a.randomElement()! }
 struct Lines {
     static func random(saint: Saint?) -> String {
         var a = ["Coin coin 🐾", "Pense à boire un verre d'eau 💧", "Couac... 🐥", "Tu fais du super travail ✨", "Une petite pause ? 🐾",
-                 "Je garde ton Dock 🦆", "J'adore ma salle de jeu 🧸", "Tu me lances la pelote ? 🧶", "Câlin ? 🥺", "Chaque jour est un cadeau 🎁",
-                 "Tu as souri aujourd'hui ? 😊", "Mon arbre est trop bien 🌳"]
+                 "Je garde ma mare 🦆", "J'adore ma mare 🪷", "Tu me lances la pelote ? 🧶", "Câlin ? 🥺", "Chaque jour est un cadeau 🎁",
+                 "Tu as souri aujourd'hui ? 😊", "Mes canetons sont trop mignons 🐣", "Splash ! 💦"]
         if let s = saint { a += ["Que la paix soit avec toi 🕊️", "Tu as dit merci aujourd'hui ? 🙏", s.line] }
         switch Cal.hour {
         case 6...11: a += ["Bien dormi ? ☀️", "Un petit café ? ☕"]
@@ -61,7 +61,7 @@ struct Lines {
         return pick(a)
     }
     static let click = ["Coin coin ! 💛", "Couac ! 🐥", "Hihi, ça chatouille !", "Encore !", "🐥💕", "Coin coin ? 🐾", "Couac ! 💕"]
-    static let drag = ["Miaaaou !!", "Je vole ! ✨", "Pose-moi !! 🙀", "Wiiii !"]
+    static let drag = ["Coiiin coin !!", "Je vole ! ✨", "Pose-moi !! 😱", "Wiiii !"]
     static let drop = ["Retombé sur mes pattes 🐾", "Ouf !", "On recommence ?", "Hop ! 🦆"]
     static let wake = ["Hein ?! Je dormais pas !", "Mmh... 5 minutes encore...", "*bâille* Coin ?"]
     static let yarn = ["La pelote !! 🧶", "Elle est à moi ! 🦆", "Attrape ! 🧶", "Hihi 🐾", "Encore ! Encore !"]
@@ -74,3 +74,4 @@ struct Lines {
         return h >= 5 && h < 18 ? "Bonjour !" : (h < 23 && h >= 18 ? "Bonsoir !" : "Coucou, encore debout ?")
     }
 }
+

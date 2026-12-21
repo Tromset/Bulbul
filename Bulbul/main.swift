@@ -85,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if pending > 0 { m.addItem(item("🎁 Ouvrir \(pending > 1 ? "les \(pending) cases" : "la case") du jour", #selector(gifts))) }
         m.addItem(.separator())
         if Store.yarn { m.addItem(item("🧶 Lance la pelote", #selector(yarn))) }
-        m.addItem(item("🌳 Grimpe à l'arbre", #selector(climb)))
+        m.addItem(item("🏠 Monte sur la cabane", #selector(climb)))
         m.addItem(item("🙈 Cache-cache", #selector(peek)))
         m.addItem(item("🐾 Viens me voir", #selector(come)))
         m.addItem(item("💃 Danse", #selector(dance)))
