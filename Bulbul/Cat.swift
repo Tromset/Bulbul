@@ -212,17 +212,15 @@ func drawCat(_ p: Pose) -> Grid {
         g[x, y + 1] = shade(PAWC, 0.92)
     }
     let LEG = pat == 3 ? ORA : FUR
-    // jambe (3 px) + pied (4 px, orteil vers l'extérieur) ; bottom = dernière ligne du pied
+    // jambe (3 px) + petit pied de la même largeur ; bottom = dernière ligne du pied
     func leg(_ x: Int, _ bottom: Int, out: Int) {
         if bottom - 2 >= 24 {
             for y in 24...(bottom - 2) { for dx in 0..<3 where !inBody(x + dx, y) {
                 g[x + dx, y] = dx == (out < 0 ? 2 : 0) ? shade(LEG, 0.9) : LEG
             } }
         }
-        let fx = out < 0 ? x - 1 : x
-        for dx in 0..<4 { g[fx + dx, bottom - 1] = PAWC; g[fx + dx, bottom] = PAWC }
-        g[fx + (out < 0 ? 1 : 2), bottom] = PAWLN
-        g[fx + (out < 0 ? 3 : 0), bottom] = shade(PAWC, 0.9)
+        for dx in 0..<3 { g[x + dx, bottom] = PAWC }
+        g[x + (out < 0 ? 2 : 0), bottom] = shade(PAWC, 0.9)
     }
     // bras le long du corps : épaule, bras (2 px) puis main ronde ; right = côté droit de l'image
     func arm(right: Bool, hand: Int, to: Int? = nil) {
@@ -232,8 +230,8 @@ func drawCat(_ p: Pose) -> Grid {
         let end = to ?? hand - 1
         if end >= sy + 1 { for y in (sy + 1)...end { px(8, y, LEG); px(9, y, shade(LEG, 0.92)) } }
         if to == nil {
-            for x in 7...9 { px(x, hand, PAWC); px(x, hand + 1, PAWC) }
-            px(8, hand + 1, PAWLN); px(7, hand, shade(PAWC, 0.92))
+            for x in 8...9 { px(x, hand, PAWC) }
+            px(9, hand, shade(PAWC, 0.92))
         }
     }
     if upright {
