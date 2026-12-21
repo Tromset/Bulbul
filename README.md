@@ -1,6 +1,6 @@
 # Bulbul 🐥
 
-Un petit canard en pixel art qui vit sur ton Dock, devenu une mare : il nage avec ses canetons jaunes, dort dans son nid, joue à la pelote, grimpe sur sa cabane, change de tenue selon les fêtes et peut se déguiser en saint du jour. Et à la place des miaous, il fait coin coin !
+Un petit canard en pixel art qui vit sur ton Dock, devenu une mare : il nage avec ses canetons jaunes, dort dans son nid, joue à la pelote, grimpe sur sa cabane, change de tenue selon les fêtes et peut se déguiser en saint du jour.Il fait coin coin !
 
 ![Poses](Bulbul/poses.png)
 
