@@ -45,6 +45,8 @@ let EYECOLS: [(String, UInt32, UInt32)] = [("Chocolat", 0x6B342CFF, 0xA0564AFF),
     ("Vert", 0x2F7A3AFF, 0x6CBF6AFF), ("Ambre", 0xB0701AFF, 0xE8A93AFF), ("Violet", 0x5B3A9AFF, 0x9C7BDDFF)]
 nonisolated(unsafe) var COAT = COATS[0]
 nonisolated(unsafe) var EYEC = EYECOLS[0]
+/// hauteur de la main qui tient un objet (posée par holdItem pendant drawCat)
+nonisolated(unsafe) var HELD_Y: Int? = nil
 
 func drawCat(_ p: Pose) -> Grid {
     let FUR = COAT.fur, FURSH = COAT.furSh, ORA = COAT.patch, ORASH = COAT.patchSh, pat = COAT.pattern
@@ -54,16 +56,18 @@ func drawCat(_ p: Pose) -> Grid {
     let s: Saint? = p.costume >= 0 ? SAINTS[p.costume % SAINTS.count] : (p.costume == -1 ? POPE : nil)
     let accs = s == nil ? p.acc.map { ACCS[$0] } : []
     var g = Grid(32, 32)
+    HELD_Y = nil
     let k = p.front ? 0 : 1
     var hcy = 15.5, hrx = 9.2, hry = 6.9
-    // corps un peu plus haut et plus allongé qu'avant : on laisse la place aux pattes en dessous
-    var bcy = 24.2, brx = 7.2, bry = 3.8
+    // debout comme un petit personnage : torse étroit sous la tête, bras, jambes et pieds
+    let upright = p.body == .normal || p.body == .tall || p.body == .stand
+    var bcy = 25.2, brx = 6.8, bry = 4.4
     switch p.body {
-    case .normal: break
-    case .tall: hcy = 14.5; bcy = 23.4; brx = 6.2; bry = 5.0
+    case .normal: hcy = 14.5; bcy = 23.6; brx = 4.3; bry = 3.8
+    case .tall: hcy = 13.5; bcy = 23.6; brx = 4.3; bry = 3.8
     case .squash: hcy = 16.5; hrx = 9.6; hry = 6.5; bcy = 26.0; brx = 7.8; bry = 3.6
     case .loaf: hcy = 17.5; bcy = 26.6; brx = 8.4; bry = 3.5
-    case .stand: hcy = 13.5; bcy = 22.8; brx = 5.8; bry = 5.2
+    case .stand: hcy = 13.5; bcy = 23.6; brx = 4.3; bry = 3.8
     }
     let hd = Int((hcy - 15.5).rounded())
     let cx = 15.5
@@ -102,7 +106,12 @@ func drawCat(_ p: Pose) -> Grid {
         for (r, a0, b0) in rows { let col: UInt32 = r % 2 == 0 ? 0xEAF2FFFF : 0xCFDDF3FF; row(r + hd, a0, b0, col); row(r + hd, 31 - b0, 31 - a0, col) }
     }
     // queue
-    let tails: [[(Int, Int)]] = [
+    // debout : la queue part du bas du dos et remonte en S à côté du bras
+    let tails: [[(Int, Int)]] = upright ? [
+        [(10, 28), (9, 28), (8, 28), (7, 28), (6, 28), (5, 27), (5, 26), (4, 25), (4, 24), (5, 23)],
+        [(10, 28), (9, 28), (8, 28), (7, 28), (6, 28), (5, 28), (4, 27), (3, 26), (3, 25), (3, 24)],
+        [(10, 28), (9, 28), (8, 28), (7, 28), (6, 28), (5, 27), (5, 26), (5, 25), (4, 24), (4, 23)],
+    ] : [
         [(8, 26), (7, 25), (6, 24), (6, 23), (6, 22), (7, 21)],
         [(8, 26), (7, 26), (6, 25), (5, 24), (5, 23), (5, 22)],
         [(8, 26), (7, 25), (7, 24), (7, 23), (8, 22), (8, 21)],
@@ -119,7 +128,8 @@ func drawCat(_ p: Pose) -> Grid {
         let b = (Double(y) + 0.5 - bcy) / bry, a0 = (Double(x) + 0.5 - cx) / brx
         g[x, y] = (b > 0.6 || a0 > 0.85) ? FURSH : FUR
         if pat == 4 && abs(Double(x) + 0.5 - cx) < 3 && b < 0.3 { g[x, y] = 0xFFFFFFFF }
-        if pat == 2 && (x == 12 || x == 19) && b > -0.6 && b < 0.4 { g[x, y] = ORA }
+        if pat == 2 && (x == (upright ? 13 : 12) || x == (upright ? 18 : 19)) && b > -0.6 && b < 0.4 { g[x, y] = ORA }
+        if upright && pat != 4 && pat != 3 && abs(Double(x) + 0.5 - cx) < 2 && b > -0.4 && b < 0.6 { g[x, y] = shade(FUR, 0.97) }
     } }
     if let s = s { drawGarb(&g, s, a) }
     layer(1)
@@ -201,28 +211,56 @@ func drawCat(_ p: Pose) -> Grid {
         if w == 3 { g[x + 1, y + 1] = PAWLN }
         g[x, y + 1] = shade(PAWC, 0.92)
     }
-    // vraies pattes : une jambe sous le corps puis le coussinet (bottom = dernière ligne du coussinet)
     let LEG = pat == 3 ? ORA : FUR
-    func leg(_ x: Int, _ w: Int, _ bottom: Int, back: Bool = false) {
-        let lc = back ? shade(LEG, 0.88) : LEG
+    // jambe (3 px) + pied (4 px, orteil vers l'extérieur) ; bottom = dernière ligne du pied
+    func leg(_ x: Int, _ bottom: Int, out: Int) {
         if bottom - 2 >= 24 {
-            for y in 24...(bottom - 2) { for dx in 0..<w where !inBody(x + dx, y) { g[x + dx, y] = lc } }
+            for y in 24...(bottom - 2) { for dx in 0..<3 where !inBody(x + dx, y) {
+                g[x + dx, y] = dx == (out < 0 ? 2 : 0) ? shade(LEG, 0.9) : LEG
+            } }
         }
-        let pc = back ? shade(PAWC, 0.9) : PAWC
-        for dx in 0..<w { g[x + dx, bottom - 1] = pc; g[x + dx, bottom] = pc }
-        if w == 3 { g[x + 1, bottom] = back ? shade(PAWLN, 0.9) : PAWLN }
-        g[x, bottom] = shade(pc, 0.92)
+        let fx = out < 0 ? x - 1 : x
+        for dx in 0..<4 { g[fx + dx, bottom - 1] = PAWC; g[fx + dx, bottom] = PAWC }
+        g[fx + (out < 0 ? 1 : 2), bottom] = PAWLN
+        g[fx + (out < 0 ? 3 : 0), bottom] = shade(PAWC, 0.9)
     }
-    func legs4(_ fl: Int, _ fr: Int, _ bl: Int, _ br: Int) {
-        leg(8, 2, bl, back: true); leg(22, 2, br, back: true)
-        leg(11, 3, fl); leg(18, 3, fr)
+    // bras le long du corps : épaule, bras (2 px) puis main ronde ; right = côté droit de l'image
+    func arm(right: Bool, hand: Int, to: Int? = nil) {
+        func px(_ x: Int, _ y: Int, _ c: UInt32) { g[right ? 31 - x : x, y] = c }
+        let sy = hb + 1
+        for x in 9...11 { px(x, sy, LEG) }
+        let end = to ?? hand - 1
+        if end >= sy + 1 { for y in (sy + 1)...end { px(8, y, LEG); px(9, y, shade(LEG, 0.92)) } }
+        if to == nil {
+            for x in 7...9 { px(x, hand, PAWC); px(x, hand + 1, PAWC) }
+            px(8, hand + 1, PAWLN); px(7, hand, shade(PAWC, 0.92))
+        }
+    }
+    if upright {
+        switch p.paws {
+        case 0, 4, 6, 7, 8, 10: leg(11, 30, out: -1); leg(18, 30, out: 1)
+        case 1: leg(11, 29, out: -1); leg(18, 30, out: 1)
+        case 2: leg(11, 30, out: -1); leg(18, 29, out: 1)
+        default: break
+        }
+        let h0 = hb + 5
+        switch p.paws {
+        case 0, 4:
+            arm(right: false, hand: h0)
+            if let py = HELD_Y { arm(right: true, hand: h0, to: py - 1) } else { arm(right: true, hand: h0) }
+        case 1, 2:
+            let sw = p.paws == 1 ? -1 : 1
+            arm(right: false, hand: h0 + sw)
+            if let py = HELD_Y { arm(right: true, hand: h0, to: py - 1) } else { arm(right: true, hand: h0 - sw) }
+        case 7, 8: arm(right: false, hand: h0)
+        default: break
+        }
     }
     switch p.paws {
-    case 0, 6, 7, 8: legs4(30, 30, 30, 30)
-    case 1: legs4(29, 30, 30, 29)
-    case 2: legs4(30, 29, 29, 30)
-    case 4: leg(9, 2, 29, back: true); leg(21, 2, 29, back: true); leg(12, 2, 30); leg(18, 2, 30)
-    case 10: leg(12, 2, 30); leg(18, 2, 30)
+    case 0, 6, 7, 8, 10 where !upright: paw(11, 29); paw(18, 29)
+    case 1 where !upright: paw(11, 28); paw(18, 29)
+    case 2 where !upright: paw(11, 29); paw(18, 28)
+    case 4 where !upright: paw(12, 29, 2); paw(18, 29, 2)
     case 5: paw(7, hb - 1); paw(22, hb - 1)
     case 9: paw(10, 29); paw(21, 29); paw(24, 29)
     default: break
@@ -232,6 +270,7 @@ func drawCat(_ p: Pose) -> Grid {
         row(hb + 1, chestX, chestX + 1, PAWC); row(hb + 2, chestX - 1, chestX + 2, PAWC); row(hb + 3, chestX - 1, chestX + 2, PAWC)
         g[chestX, hb + 2] = PAWLN; g[chestX, hb + 3] = PAWLN
     case 7: paw(24, 12 + hd); g[23, 15 + hd] = PAWC; g[23, 16 + hd] = PAWC
+        if upright { for y in (16 + hd)...(hb + 1) { g[22, y] = LEG; g[23, y] = shade(LEG, 0.92) }; g[20, hb + 1] = LEG; g[21, hb + 1] = LEG }
     case 8: paw(mc, ey + 4); g[mc, ey + 3] = PAWC
     case 10: paw(12, hb + 1, 2); paw(18, hb + 1, 2)
     default: break
@@ -255,6 +294,7 @@ func holdItem(_ g: inout Grid, _ rows: [String], _ a: A, dx: Int = 0) {
     g.blit(ig, 24 + dx, bottom - ig.h + 1)
     let py = bottom - min(5, ig.h / 2)
     let pc = COAT.pattern == 4 ? 0xFFFFFFFF : (COAT.pattern == 3 ? COAT.patch : COAT.fur)
+    HELD_Y = py
     g[23, py] = pc; g[24, py] = pc; g[23, py + 1] = pc; g[24, py + 1] = shade(pc, 0.9)
 }
 
