@@ -8,7 +8,11 @@ Un petit canard en pixel art qui vit sur ton Dock, devenu une mare : il nage ave
 
 Télécharge le `.dmg` de la dernière version dans l'onglet [**Releases**](../../releases/latest), ouvre-le et glisse **Bulbul** dans **Applications**.
 
-Bulbul n'est pas signé avec un compte développeur Apple : à la première ouverture, fais un clic droit sur l'app → **Ouvrir**. La notice du `.dmg` explique le reste.
+Bulbul n'est pas signé avec un compte développeur Apple : à la première ouverture, fais un clic droit sur l'app → **Ouvrir**. Si macOS refuse encore, retire la quarantaine dans le Terminal :
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Bulbul.app
+```
 
 Compatible macOS 13 (Ventura) et plus, Mac Intel et Apple Silicon.
 
